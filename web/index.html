@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CommuteCarbon — TinyML Pocket Field Instrument</title>
+  <link rel="stylesheet" href="/styles.css?v=3" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="mark-dot"></span>
+        <span>CC</span>
+      </div>
+      <div>
+        <div class="title-row">
+          <h1>CommuteCarbon</h1>
+          <span class="unit-code">FIELD-SIM // REV-2</span>
+        </div>
+        <p class="subtitle">SDG 11.2 &amp; 11.6 TinyML Mobility Tracker • INT8 LiteRT Micro • SHL Unseen User 3</p>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <nav class="seg-tabs" role="tablist" aria-label="Simulator Mode">
+        <button class="tab-btn active" data-tab="live" role="tab" aria-selected="true" type="button">Device &amp; Trip</button>
+        <button class="tab-btn" data-tab="benchmarks" role="tab" aria-selected="false" type="button">Benchmarks</button>
+      </nav>
+    </div>
+
+    <div class="topbar-meta">
+      <span class="meta-chip" id="schemaBadge">Schema: —</span>
+      <span class="meta-chip accent" id="runtimeBadge">INT8 Ready</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: DEVICE & TRIP SIMULATOR -->
+    <div class="layout-grid" id="tabLive">
+      <!-- LEFT INSTRUMENT: TACTILE 2D POCKET HARDWARE & SIMPLE CONTROLS -->
+      <aside class="instrument-bay">
+        <section class="panel hardware-panel">
+          <div class="panel-bar">
+            <span class="panel-title">01 / 2D IoT Hardware Assembly</span>
+            <div class="mini-switch-row" role="group" aria-label="Hardware Configuration">
+              <div class="seg-mini">
+                <button id="boardNanoBtn" class="seg-btn active" type="button" data-board="nano33">Nano 33 BLE</button>
+                <button id="boardEspBtn" class="seg-btn" type="button" data-board="esp32">ESP32</button>
+              </div>
+              <div class="seg-mini">
+                <button id="shellPcbBtn" class="seg-btn active" type="button" data-view="pcb">2D PCB</button>
+                <button id="shellCaseBtn" class="seg-btn" type="button" data-view="case">Shell</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive 2D IoT Device Stage (SVG Hardware + Embedded Live OLED Canvas) -->
+          <div class="device-stage" id="deviceStage">
+            <svg class="iot-svg" viewBox="0 0 380 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive 2D TinyML IoT Hardware">
+              <defs>
+                <pattern id="benchGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#D5D0C4" stroke-width="0.6" />
+                </pattern>
+                <linearGradient id="lipoSilver" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#E4E7EC" />
+                  <stop offset="55%" stop-color="#CFD5DD" />
+                  <stop offset="100%" stop-color="#B8C0CA" />
+                </linearGradient>
+                <linearGradient id="rfCan" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D9DDE3" />
+                  <stop offset="100%" stop-color="#AEB5BF" />
+                </linearGradient>
+              </defs>
+
+              <!-- Bench cutting mat subtle grid -->
+              <rect x="0" y="0" width="380" height="310" rx="8" fill="#EAE6DC" />
+              <rect x="0" y="0" width="380" height="310" rx="8" fill="url(#benchGrid)" />
+              <text x="12" y="16" font-family="monospace" font-size="7.5" fill="#7D786D">ESD BENCH • 5V/3V3 I2C BUS</text>
+
+              <!-- ================= WIRING LAYER ================= -->
+              <!-- Battery power leads (JST Red/Black to MCU power rail) -->
+              <g id="wiresBattery" class="wire-group">
+                <path d="M 60 164 L 60 152 L 146 152 L 146 164" fill="none" stroke="#1E2022" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M 68 164 L 68 147 L 154 147 L 154 164" fill="none" stroke="#D9381E" stroke-width="2.2" stroke-linejoin="round" />
+              </g>
+
+              <!-- OLED I2C + Power wires (Board -> SSD1306 Header at top) -->
+              <g id="wiresNanoOled" class="wire-group">
+                <!-- GND, VCC, SCL, SDA -->
+                <path d="M 164 162 L 164 142" fill="none" stroke="#1E2022" stroke-width="2" />
+                <path d="M 176 162 L 176 142" fill="none" stroke="#D9381E" stroke-width="2" />
+                <path id="wireNanoScl" d="M 192 162 L 192 142" fill="none" stroke="#D97706" stroke-width="2" />
+                <path id="wireNanoSda" d="M 206 162 L 206 142" fill="none" stroke="#0284C7" stroke-width="2" />
+                <path id="pulseNanoI2c" class="bus-pulse" d="M 199 162 L 199 142" fill="none" stroke="#38BDF8" stroke-width="2.2" />
+              </g>
+
+              <g id="wiresEspOled" class="wire-group hidden">
+                <!-- ESP32 GPIO21 SDA & GPIO22 SCL daisy-chained to OLED + External IMU -->
+                <path d="M 162 166 L 162 142" fill="none" stroke="#1E2022" stroke-width="2" />
+                <path d="M 174 166 L 174 142" fill="none" stroke="#D9381E" stroke-width="2" />
+                <path d="M 190 166 L 190 142" fill="none" stroke="#D97706" stroke-width="2" />
+                <path d="M 204 166 L 204 142" fill="none" stroke="#0284C7" stroke-width="2" />
+                <!-- Daisy chain from ESP32 right headers to External IMU breakout -->
+                <path d="M 278 192 L 294 192" fill="none" stroke="#D9381E" stroke-width="1.8" />
+                <path d="M 278 202 L 294 202" fill="none" stroke="#1E2022" stroke-width="1.8" />
+                <path id="wireEspScl" d="M 278 214 L 294 214" fill="none" stroke="#D97706" stroke-width="2" />
+                <path id="wireEspSda" d="M 278 226 L 294 226" fill="none" stroke="#0284C7" stroke-width="2" />
+                <path id="pulseEspI2c" class="bus-pulse" d="M 278 220 L 294 220" fill="none" stroke="#38BDF8" stroke-width="2.2" />
+              </g>
+
+              <!-- ================= 0.96" SSD1306 OLED MODULE (TOP) ================= -->
+              <g id="hwOled" class="hw-part" data-part="oled" tabindex="0">
+                <rect x="62" y="10" width="256" height="134" rx="5" fill="#173A6A" stroke="#0F2749" stroke-width="1.5" />
+                <!-- 4 corner brass mounting holes -->
+                <circle cx="71" cy="19" r="3.5" fill="#EAE6DC" stroke="#C89D3C" stroke-width="1.8" />
+                <circle cx="309" cy="19" r="3.5" fill="#EAE6DC" stroke="#C89D3C" stroke-width="1.8" />
+                <circle cx="71" cy="135" r="3.5" fill="#EAE6DC" stroke="#C89D3C" stroke-width="1.8" />
+                <circle cx="309" cy="135" r="3.5" fill="#EAE6DC" stroke="#C89D3C" stroke-width="1.8" />
+                <!-- 4-pin header labels -->
+                <rect x="157" y="133" width="60" height="11" rx="2" fill="#111317" />
+                <circle cx="164" cy="139" r="2.1" fill="#D4A442" />
+                <circle cx="176" cy="139" r="2.1" fill="#D4A442" />
+                <circle cx="192" cy="139" r="2.1" fill="#D4A442" />
+                <circle cx="206" cy="139" r="2.1" fill="#D4A442" />
+                <text x="159" y="131" font-family="monospace" font-size="6.2" fill="#C9DCF7">GND VCC SCL SDA</text>
+                <!-- OLED dark glass bezel (HTML #oledCanvas mounts precisely at x:74, y:20, w:232, h:116 via CSS) -->
+                <rect x="72" y="18" width="236" height="120" rx="3" fill="#05080D" stroke="#2D4F82" stroke-width="1.2" />
+              </g>
+
+              <!-- ================= 500mAh LiPo BATTERY (BOTTOM LEFT) ================= -->
+              <g id="hwBattery" class="hw-part" data-part="battery" tabindex="0">
+                <rect x="14" y="166" width="88" height="126" rx="5" fill="url(#lipoSilver)" stroke="#959DA8" stroke-width="1.3" />
+                <!-- Kapton protection tape top -->
+                <rect x="16" y="166" width="84" height="15" rx="2" fill="#E39B1B" opacity="0.88" />
+                <!-- JST connector header -->
+                <rect x="55" y="159" width="18" height="9" rx="1.5" fill="#F8F6F0" stroke="#A6A196" stroke-width="1" />
+                <text x="24" y="206" font-family="monospace" font-size="8.5" font-weight="700" fill="#2A2F35">LP503035</text>
+                <text x="24" y="220" font-family="monospace" font-size="8" fill="#464C54">3.7V 500mAh</text>
+                <text x="24" y="233" font-family="monospace" font-size="7.5" fill="#5D646E">1.85 Wh LiPo</text>
+                <!-- Live battery charge bar on cell -->
+                <rect x="24" y="250" width="68" height="12" rx="2" fill="#D7DCE3" stroke="#8C949E" stroke-width="1" />
+                <rect id="svgBattFill" x="26" y="252" width="60" height="8" rx="1" fill="#0D8A5E" />
+                <text id="svgBattText" x="24" y="276" font-family="monospace" font-size="7.5" font-weight="700" fill="#1E2022">~154h EST</text>
+              </g>
+
+              <!-- ================= BOARD A: ARDUINO NANO 33 BLE SENSE ================= -->
+              <g id="boardNanoGroup">
+                <!-- Teal PCB body -->
+                <rect x="122" y="162" width="218" height="128" rx="6" fill="#0E6F76" stroke="#084C52" stroke-width="1.5" />
+                <!-- Gold castellation / pin headers top & bottom (15 pins each) -->
+                <g fill="#D7AB47" stroke="#8A6920" stroke-width="0.5">
+                  <rect x="136" y="165" width="7" height="7" rx="1" /><rect x="148" y="165" width="7" height="7" rx="1" />
+                  <rect x="160" y="165" width="7" height="7" rx="1" /><rect x="172" y="165" width="7" height="7" rx="1" />
+                  <rect x="184" y="165" width="7" height="7" rx="1" /><rect x="196" y="165" width="7" height="7" rx="1" />
+                  <rect x="208" y="165" width="7" height="7" rx="1" /><rect x="220" y="165" width="7" height="7" rx="1" />
+                  <rect x="232" y="165" width="7" height="7" rx="1" /><rect x="244" y="165" width="7" height="7" rx="1" />
+                  <rect x="256" y="165" width="7" height="7" rx="1" /><rect x="268" y="165" width="7" height="7" rx="1" />
+                  <rect x="280" y="165" width="7" height="7" rx="1" /><rect x="292" y="165" width="7" height="7" rx="1" />
+                  <rect x="304" y="165" width="7" height="7" rx="1" />
+
+                  <rect x="136" y="280" width="7" height="7" rx="1" /><rect x="148" y="280" width="7" height="7" rx="1" />
+                  <rect x="160" y="280" width="7" height="7" rx="1" /><rect x="172" y="280" width="7" height="7" rx="1" />
+                  <rect x="184" y="280" width="7" height="7" rx="1" /><rect x="196" y="280" width="7" height="7" rx="1" />
+                  <rect x="208" y="280" width="7" height="7" rx="1" /><rect x="220" y="280" width="7" height="7" rx="1" />
+                  <rect x="232" y="280" width="7" height="7" rx="1" /><rect x="244" y="280" width="7" height="7" rx="1" />
+                  <rect x="256" y="280" width="7" height="7" rx="1" /><rect x="268" y="280" width="7" height="7" rx="1" />
+                  <rect x="280" y="280" width="7" height="7" rx="1" /><rect x="292" y="280" width="7" height="7" rx="1" />
+                  <rect x="304" y="280" width="7" height="7" rx="1" />
+                </g>
+                <!-- Header labels -->
+                <text x="159" y="180" font-family="monospace" font-size="5.5" fill="#D5F4F6">GND VIN SCL SDA</text>
+
+                <!-- BLE PCB Antenna (left) -->
+                <g>
+                  <rect x="128" y="196" width="18" height="60" rx="2" fill="#0B575D" stroke="#53C3CC" stroke-width="0.8" />
+                  <path d="M 134 248 L 134 204 L 140 204 L 140 242" fill="none" stroke="#D7AB47" stroke-width="1.6" />
+                </g>
+
+                <!-- Onboard LSM9DS1 9-Axis IMU IC (interactive hotspot) -->
+                <g id="hwNanoImu" class="hw-part" data-part="imu" tabindex="0">
+                  <rect x="160" y="205" width="32" height="32" rx="3" fill="#1D2228" stroke="#85E0E8" stroke-width="1" />
+                  <circle cx="165" cy="210" r="1.5" fill="#D7AB47" />
+                  <text x="164" y="224" font-family="monospace" font-size="6.2" font-weight="700" fill="#F2F4F7">LSM9D</text>
+                  <text x="166" y="232" font-family="monospace" font-size="5.5" fill="#9CE5EC">50 Hz</text>
+                </g>
+
+                <!-- Internal I2C trace IMU -> nRF52840 -->
+                <path id="pulseNanoImu" class="bus-pulse" d="M 192 221 L 210 221" fill="none" stroke="#38BDF8" stroke-width="2" />
+
+                <!-- nRF52840 Main MCU IC (interactive hotspot) -->
+                <g id="hwNanoMcu" class="hw-part" data-part="mcu" tabindex="0">
+                  <rect x="210" y="198" width="54" height="54" rx="4" fill="#16191D" stroke="#A7F0F5" stroke-width="1.1" />
+                  <circle cx="217" cy="205" r="2" fill="#E04F16" />
+                  <text x="217" y="219" font-family="monospace" font-size="7" font-weight="700" fill="#FFFFFF">nRF52840</text>
+                  <text x="217" y="229" font-family="monospace" font-size="6" fill="#9AA5B1">M4F • INT8</text>
+                  <!-- Live INT8 die activity bar -->
+                  <rect x="217" y="236" width="40" height="5" rx="1" fill="#2A3038" />
+                  <rect id="svgNanoDieBar" x="217" y="236" width="12" height="5" rx="1" fill="#E04F16" />
+                </g>
+
+                <!-- Tactile Reset Button + Micro-USB -->
+                <rect x="275" y="218" width="18" height="18" rx="3" fill="#E7E3DA" stroke="#8C8980" stroke-width="1" />
+                <circle cx="284" cy="227" r="4.5" fill="#B5B1A8" />
+                <rect x="315" y="207" width="30" height="38" rx="3" fill="#C7CDD4" stroke="#7A818A" stroke-width="1.2" />
+                <text x="275" y="254" font-family="monospace" font-size="6.8" font-weight="700" fill="#E6FCFD">NANO 33 BLE</text>
+
+                <!-- Onboard SMD LEDs (spaced cleanly clear of NANO 33 BLE label) -->
+                <circle id="svgLedPwrNano" cx="298" cy="189" r="3" fill="#22C55E" />
+                <text x="304" y="191" font-family="monospace" font-size="5.5" fill="#E6FCFD">PWR</text>
+                <circle id="svgLedImuNano" cx="152" cy="264" r="3" fill="#22C55E" />
+                <text x="158" y="266" font-family="monospace" font-size="5.5" fill="#E6FCFD">IMU</text>
+                <circle id="svgLedInt8Nano" cx="184" cy="264" r="3" fill="#E04F16" />
+                <text x="190" y="266" font-family="monospace" font-size="5.5" fill="#E6FCFD">INT8</text>
+                <circle id="svgLedGpsNano" cx="220" cy="264" r="3" fill="#F59E0B" />
+                <text id="svgGpsTxtNano" x="226" y="266" font-family="monospace" font-size="5.5" fill="#E6FCFD">GPS</text>
+              </g>
+
+              <!-- ================= BOARD B: ESP32 DEVKIT + EXTERNAL IMU ================= -->
+              <g id="boardEspGroup" class="hidden">
+                <!-- ESP32 DevKit Matte Black PCB -->
+                <rect x="118" y="164" width="160" height="124" rx="5" fill="#21252B" stroke="#0F1114" stroke-width="1.5" />
+                <!-- Metallic ESP-WROOM-32 RF Can (Interactive MCU hotspot) -->
+                <g id="hwEspMcu" class="hw-part" data-part="mcu" tabindex="0">
+                  <rect x="126" y="189" width="68" height="74" rx="3" fill="url(#rfCan)" stroke="#7F8791" stroke-width="1.2" />
+                  <text x="133" y="211" font-family="monospace" font-size="6.8" font-weight="700" fill="#20242A">ESP-WROOM</text>
+                  <text x="133" y="221" font-family="monospace" font-size="6.2" fill="#3B414B">LX6 • INT8</text>
+                  <rect x="133" y="230" width="52" height="5" rx="1" fill="#9AA2AC" />
+                  <rect id="svgEspDieBar" x="133" y="230" width="14" height="5" rx="1" fill="#E04F16" />
+                  <text x="133" y="249" font-family="monospace" font-size="5.8" fill="#30353D">4MB / 520KB</text>
+                </g>
+                <!-- USB-UART Bridge + Micro-USB + EN/BOOT Buttons -->
+                <rect x="210" y="212" width="22" height="22" rx="2" fill="#131518" stroke="#5D6470" stroke-width="0.8" />
+                <text x="212" y="226" font-family="monospace" font-size="5" fill="#9CA3AF">CP2102</text>
+                <rect x="255" y="208" width="26" height="36" rx="2.5" fill="#C7CDD4" stroke="#7A818A" stroke-width="1.2" />
+                <rect x="236" y="191" width="12" height="9" rx="1.5" fill="#D5D8DD" />
+                <rect x="236" y="250" width="12" height="9" rx="1.5" fill="#D5D8DD" />
+                <text x="200" y="268" font-family="monospace" font-size="6.2" fill="#B0B8C4">GPIO21/22 I2C</text>
+
+                <!-- Pin headers -->
+                <g fill="#D7AB47">
+                  <rect x="159" y="167" width="6" height="6" rx="1" /><rect x="171" y="167" width="6" height="6" rx="1" />
+                  <rect x="187" y="167" width="6" height="6" rx="1" /><rect x="201" y="167" width="6" height="6" rx="1" />
+                  <rect x="271" y="189" width="6" height="6" rx="1" /><rect x="271" y="199" width="6" height="6" rx="1" />
+                  <rect x="271" y="211" width="6" height="6" rx="1" /><rect x="271" y="223" width="6" height="6" rx="1" />
+                </g>
+
+                <!-- External IMU Breakout Module (Right side, neatly inside 360px shell margin) -->
+                <g id="hwEspImu" class="hw-part" data-part="imu" tabindex="0">
+                  <rect x="294" y="176" width="64" height="98" rx="5" fill="#3B2F6E" stroke="#241B47" stroke-width="1.4" />
+                  <circle cx="349" cy="185" r="2.8" fill="#EAE6DC" stroke="#D7AB47" stroke-width="1.2" />
+                  <circle cx="349" cy="265" r="2.8" fill="#EAE6DC" stroke="#D7AB47" stroke-width="1.2" />
+                  <!-- IMU IC chip -->
+                  <rect x="316" y="204" width="24" height="24" rx="2.5" fill="#15171A" stroke="#9B8CE0" stroke-width="1" />
+                  <text x="301" y="195" font-family="monospace" font-size="6.4" font-weight="700" fill="#EFEAFF">EXT IMU</text>
+                  <text x="301" y="246" font-family="monospace" font-size="5.6" fill="#C7BCEE">LSM9DS1/</text>
+                  <text x="301" y="255" font-family="monospace" font-size="5.6" fill="#C7BCEE">MPU6050</text>
+                  <text x="301" y="266" font-family="monospace" font-size="5.4" fill="#A5F3FC">50Hz I2C</text>
+                </g>
+
+                <!-- ESP32 SMD LEDs -->
+                <circle id="svgLedPwrEsp" cx="204" cy="184" r="3" fill="#EF4444" />
+                <text x="210" y="186" font-family="monospace" font-size="5.5" fill="#D5DAE1">PWR</text>
+                <circle id="svgLedInt8Esp" cx="128" cy="274" r="3" fill="#E04F16" />
+                <text x="134" y="276" font-family="monospace" font-size="5.5" fill="#D5DAE1">INT8</text>
+                <circle id="svgLedGpsEsp" cx="164" cy="274" r="3" fill="#F59E0B" />
+                <text id="svgGpsTxtEsp" x="170" y="276" font-family="monospace" font-size="5.5" fill="#D5DAE1">GPS</text>
+              </g>
+
+              <!-- ================= OPTIONAL POCKET ENCLOSURE ("SHELL" VIEW) ================= -->
+              <g id="svgPocketShell" class="hidden">
+                <!-- Unified matte anodized chassis with cutout window around the 128x64 OLED -->
+                <path
+                  d="M 10 18 Q 10 4 24 4 L 356 4 Q 370 4 370 18 L 370 284 Q 370 298 356 298 L 24 298 Q 10 298 10 284 Z M 73 19 L 73 137 L 307 137 L 307 19 Z"
+                  fill="#2B2D30"
+                  fill-rule="evenodd"
+                  stroke="#18191B"
+                  stroke-width="2"
+                />
+                <!-- Recessed glass lip around OLED aperture -->
+                <rect x="72" y="18" width="236" height="120" rx="3" fill="none" stroke="#45484E" stroke-width="2" />
+                <!-- Knurled side grip ribs -->
+                <line x1="18" y1="184" x2="18" y2="266" stroke="#42454B" stroke-width="3" stroke-linecap="round" />
+                <line x1="362" y1="184" x2="362" y2="266" stroke="#42454B" stroke-width="3" stroke-linecap="round" />
+                <!-- Engraved pocket chassis faceplate -->
+                <rect x="32" y="158" width="316" height="122" rx="8" fill="#232528" stroke="#3D4046" stroke-width="1" />
+                <text x="60" y="184" font-family="monospace" font-size="10.5" font-weight="700" fill="#EAE6DC">COMMUTECARBON</text>
+                <text x="60" y="199" font-family="monospace" font-size="7.5" fill="#9FA4AC" id="shellTargetLabel">POCKET TRACKER // NANO 33 BLE</text>
+                <!-- Lightpipe LED indicators on case front -->
+                <g transform="translate(60, 218)">
+                  <circle id="shellLedImu" cx="6" cy="6" r="4" fill="#22C55E" />
+                  <text x="16" y="9" font-family="monospace" font-size="7.5" fill="#D5D2CA">50Hz IMU</text>
+                  <circle id="shellLedInt8" cx="84" cy="6" r="4" fill="#E04F16" />
+                  <text x="94" y="9" font-family="monospace" font-size="7.5" fill="#D5D2CA">INT8</text>
+                  <circle id="shellLedGps" cx="146" cy="6" r="4" fill="#F59E0B" />
+                  <text id="shellGpsText" x="156" y="9" font-family="monospace" font-size="7.5" fill="#D5D2CA">GPS</text>
+                </g>
+                <!-- Spec stamp -->
+                <text x="60" y="258" font-family="monospace" font-size="7.5" fill="#8C9199">FLASH 9.55KB • ARENA 6.6KB • 500mAh LiPo</text>
+              </g>
+            </svg>
+
+            <!-- Live 128x64 OLED mounted precisely inside the 2D SSD1306 module screen -->
+            <canvas id="oledCanvas" width="256" height="128" aria-label="Simulated 128x64 OLED Display"></canvas>
+          </div>
+
+          <!-- 1-Line Hardware Part Inspector (updates when clicking MCU / IMU / OLED / Battery) -->
+          <div class="hw-inspector" id="hwInspector">
+            <span class="hw-badge" id="hwPartTag">MCU</span>
+            <span id="hwPartDesc">nRF52840 @ 64 MHz • Flash 9.55/1024 KB • Arena 6.60/256 KB</span>
+          </div>
+
+          <!-- Hidden status element synced for JS clarity -->
+          <span class="sr-only" id="gpsStatusLabel">GPS</span>
+        </section>
+
+        <!-- SIMPLE TACTILE CONTROLS -->
+        <section class="panel controls-panel">
+          <div class="panel-bar">
+            <span class="panel-title">02 / Playback &amp; Commute Controls</span>
+            <span class="mono muted-sm" id="timeDisplay">0.0s / 0.0s</span>
+          </div>
+
+          <div class="transport-row">
+            <button id="playPauseBtn" class="btn btn-primary" type="button">Pause</button>
+            <button id="resetBtn" class="btn" type="button">Reset</button>
+            <div class="seg-mini speed-group" role="group" aria-label="Playback Speed">
+              <button class="seg-btn speed-btn" data-speed="1" type="button">1x</button>
+              <button class="seg-btn speed-btn" data-speed="5" type="button">5x</button>
+              <button class="seg-btn speed-btn active" data-speed="20" type="button">20x</button>
+            </div>
+          </div>
+
+          <input id="timeScrubber" class="tactile-slider" type="range" min="0" max="100" value="0" step="1" aria-label="Replay timeline position" />
+
+          <div class="field-group">
+            <label for="tripSelect">Public Test Commute (Unseen User 3)</label>
+            <select id="tripSelect"></select>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <label>Car_Auto Proxy Mode</label>
+              <span class="mono muted-sm" id="variantFactorNote">68 g CO₂/pkm</span>
+            </div>
+            <div class="seg-full">
+              <button id="btnAuto" class="seg-btn active" type="button" data-variant="auto_rickshaw">Auto-Rickshaw</button>
+              <button id="btnCar" class="seg-btn" type="button" data-variant="passenger_car">Passenger Car</button>
+            </div>
+            <div class="occupancy-row" id="occupancyRow">
+              <span>Occupancy: <strong id="occVal">1</strong></span>
+              <input id="occSlider" type="range" min="1" max="4" value="1" step="1" />
+            </div>
+          </div>
+
+          <div class="dropzone" id="phyphoxDropzone" tabindex="0">
+            <input id="phyphoxFileInput" type="file" accept=".csv,text/csv" hidden />
+            <strong>+ Upload Phyphox / Custom IMU CSV</strong>
+            <span id="uploadStatus">Drop CSV or click to test your own commute</span>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT TELEMETRY WORKSPACE: 3 CLEAN ARCHITECTURAL SECTIONS -->
+      <section class="telemetry-col">
+        <!-- SECTION A: 5s IMU RING BUFFER + LIVE INT8 PREDICTIONS -->
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">03 / Live 50 Hz IMU Buffer &amp; INT8 Classification</span>
+            <div class="inline-tools">
+              <label class="chk-inline"><input type="checkbox" id="toggleGyroTrace" checked /> |g| Gyro</label>
+              <span class="mono muted-sm" id="opsBadge">Ops: —</span>
+            </div>
+          </div>
+
+          <div class="sensor-split">
+            <div class="scope-box">
+              <canvas id="waveCanvas" width="760" height="190"></canvas>
+              <div class="scope-legend">
+                <span><i class="sw ax"></i>ax</span>
+                <span><i class="sw ay"></i>ay</span>
+                <span><i class="sw az"></i>az</span>
+                <span><i class="sw amag"></i>|a| mag</span>
+                <span><i class="sw gmag"></i>|g| gyro</span>
+                <span class="scope-note">Shaded = active 5s ring buffer</span>
+              </div>
+            </div>
+
+            <div class="inference-box">
+              <div class="probs-list" id="probsList"></div>
+              <div class="smoother-strip">
+                <div class="smoother-top">
+                  <span>30s Majority Vote (12 × 2.5s)</span>
+                  <strong id="smootherVerdict" class="mono">—</strong>
+                </div>
+                <div class="vote-slots" id="voteSlots" aria-label="12-hop majority vote history"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Crisp single-line MCU Resource Readout Strip -->
+          <div class="spec-strip">
+            <div class="spec-item">
+              <span class="spec-k">Model Flash</span>
+              <strong class="spec-v mono" id="gFlashVal">—</strong>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">Tensor Arena</span>
+              <strong class="spec-v mono" id="gArenaVal">—</strong>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">INT8 Latency</span>
+              <strong class="spec-v mono" id="gLatVal">—</strong>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">Avg Power</span>
+              <strong class="spec-v mono" id="gPowVal">—</strong>
+            </div>
+          </div>
+          <div class="mono muted-sm duty-line" id="gDutyNote">Duty cycle &amp; battery telemetry</div>
+        </div>
+
+        <!-- SECTION B: ROUTE TRAJECTORY & INDIA CARBON IMPACT -->
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">04 / Route Trajectory &amp; SDG 11 Carbon Impact</span>
+            <span class="meta-chip" id="routeStatusBadge">GPS Lock</span>
+          </div>
+
+          <div class="carbon-split">
+            <div class="route-box">
+              <canvas id="routeCanvas" width="460" height="205"></canvas>
+              <div class="leg-pills" id="legPills"></div>
+            </div>
+
+            <div class="sdg-box">
+              <div class="kpi-strip">
+                <div class="kpi-cell">
+                  <span class="kpi-lbl">Distance</span>
+                  <strong class="kpi-num" id="kpiDist">—</strong>
+                  <small id="kpiDistNote">—</small>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-lbl">Trip CO₂</span>
+                  <strong class="kpi-num" id="kpiCo2">—</strong>
+                  <small id="kpiVariantNote">—</small>
+                </div>
+                <div class="kpi-cell savings">
+                  <span class="kpi-lbl">Shift Savings</span>
+                  <strong class="kpi-num" id="kpiSave">—</strong>
+                  <small id="kpiSavePct">—</small>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-lbl">Monthly (44×)</span>
+                  <strong class="kpi-num" id="kpiMonthly">—</strong>
+                  <small>SDG 11.2 / 11.6</small>
+                </div>
+              </div>
+
+              <div class="cf-rows">
+                <div class="cf-row">
+                  <span>Current Trip</span>
+                  <div class="cf-track"><div class="cf-fill current" id="cfBarActual"></div></div>
+                  <strong class="mono" id="cfValActual">—</strong>
+                </div>
+                <div class="cf-row">
+                  <span>If Metro</span>
+                  <div class="cf-track"><div class="cf-fill metro" id="cfBarMetro"></div></div>
+                  <strong class="mono" id="cfValMetro">—</strong>
+                </div>
+                <div class="cf-row">
+                  <span>If Bus</span>
+                  <div class="cf-track"><div class="cf-fill bus" id="cfBarBus"></div></div>
+                  <strong class="mono" id="cfValBus">—</strong>
+                </div>
+              </div>
+
+              <p class="cf-text" id="cfNarrative">Loading counterfactual analysis...</p>
+              <p class="proxy-note">
+                Proxy note: <code>Car_Auto</code> maps to SHL <code>Car</code> for motorized road / auto-rickshaw kinematics.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION C: INTERACTIVE TIMELINE & SEGMENT LEDGER -->
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">05 / Commute Timeline &amp; Segment Audit</span>
+            <span class="mono muted-sm" id="tripEvalBadge">Trip F1: —</span>
+          </div>
+
+          <div class="timeline-tracks">
+            <div class="track-line">
+              <span class="track-lbl">Raw 5s</span>
+              <div class="track-bar" id="rawTrack"></div>
+            </div>
+            <div class="track-line">
+              <span class="track-lbl">Smoothed 30s</span>
+              <div class="track-bar" id="smoothTrack"></div>
+            </div>
+            <div class="track-line" id="gtTrackRow">
+              <span class="track-lbl">Ground Truth</span>
+              <div class="track-bar" id="gtTrack"></div>
+            </div>
+          </div>
+
+          <div class="mode-legend">
+            <span class="m-chip Still">Still</span>
+            <span class="m-chip Walk">Walk</span>
+            <span class="m-chip Bus">Bus</span>
+            <span class="m-chip Metro">Metro</span>
+            <span class="m-chip Car_Auto">Car / Auto</span>
+            <span class="muted-sm">Click any block above to jump</span>
+          </div>
+
+          <div id="segmentsTableWrap" class="ledger-wrap"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: MODEL & ABLATION BENCHMARKS -->
+    <section class="benchmarks-wrap hidden" id="tabBenchmarks">
+      <div class="panel">
+        <div class="panel-bar">
+          <span class="panel-title">Model Benchmarks &amp; TinyML Ceilings (Unseen User 3 Hips)</span>
+          <span class="meta-chip teal">All Hardware Gates Passed</span>
+        </div>
+        <div id="modelCompareTable"></div>
+      </div>
+
+      <div class="bench-split">
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">Zero-Shot Cross-Placement (Trained Users 1+2 Hips)</span>
+            <span class="mono muted-sm">User 3 Evaluation</span>
+          </div>
+          <div id="crossPlacementChart"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">5×5 Confusion Matrix — TinyML Feature-MLP INT8</span>
+            <span class="mono muted-sm" id="cmSummaryBadge">25,449 windows</span>
+          </div>
+          <div id="confusionMatrixWrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js?v=3"></script>
+</body>
+</html>

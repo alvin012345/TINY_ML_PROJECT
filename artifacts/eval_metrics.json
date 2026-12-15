@@ -1,0 +1,796 @@
+{
+  "dataset": {
+    "name": "Sussex-Huawei Locomotion-Transportation (SHL) Preview v1",
+    "sampling_rate_hz": 50,
+    "window_seconds": 5.0,
+    "overlap_pct": 50,
+    "train_users": [
+      "User1",
+      "User2"
+    ],
+    "test_user": "User3",
+    "train_windows": 47699,
+    "test_windows_hips": 25449,
+    "test_windows_hand": 19588,
+    "test_windows_bag": 19588,
+    "classes": [
+      "Still",
+      "Walk",
+      "Bus",
+      "Metro",
+      "Car_Auto"
+    ]
+  },
+  "selected_model": "TinyML_Feature_MLP_INT8",
+  "hardware_budget": {
+    "target_mcu": "Arduino Nano 33 BLE Sense (ARM Cortex-M4F, 256 KB SRAM, 1 MB Flash)",
+    "flash_bytes": 9776,
+    "flash_kb": 9.55,
+    "flash_ceiling_kb": 100.0,
+    "tensor_arena_kb": 6.6,
+    "tensor_arena_ceiling_kb": 64.0,
+    "ops": [
+      "FULLY_CONNECTED",
+      "SOFTMAX"
+    ],
+    "params": 4485
+  },
+  "models": {
+    "XGBoost_Baseline_34": {
+      "macro_f1": 0.7385,
+      "acc": 0.7806,
+      "per_class_f1": {
+        "Still": 0.8564,
+        "Walk": 0.8546,
+        "Bus": 0.5104,
+        "Metro": 0.8008,
+        "Car_Auto": 0.6702
+      },
+      "confusion_matrix": [
+        [
+          6118,
+          59,
+          125,
+          694,
+          52
+        ],
+        [
+          296,
+          3405,
+          658,
+          127,
+          7
+        ],
+        [
+          7,
+          0,
+          1420,
+          144,
+          411
+        ],
+        [
+          777,
+          11,
+          1078,
+          7288,
+          758
+        ],
+        [
+          42,
+          1,
+          301,
+          36,
+          1634
+        ]
+      ]
+    },
+    "TinyML_Feature_MLP": {
+      "params": 4485,
+      "fp32_bytes": 20196,
+      "int8_bytes": 9776,
+      "int8_kb": 9.55,
+      "est_arena_kb": 6.6,
+      "ops": [
+        "FULLY_CONNECTED",
+        "SOFTMAX"
+      ],
+      "evals": {
+        "u3_hips": {
+          "fp32_macro_f1": 0.7538,
+          "int8_macro_f1": 0.7576,
+          "f1_drop_pct": -0.38,
+          "int8_acc": 0.7944,
+          "int8_per_class_f1": {
+            "Still": 0.8707,
+            "Walk": 0.9126,
+            "Bus": 0.5122,
+            "Metro": 0.7798,
+            "Car_Auto": 0.7129
+          },
+          "int8_confusion_matrix": [
+            [
+              6567,
+              79,
+              116,
+              253,
+              33
+            ],
+            [
+              403,
+              3861,
+              189,
+              34,
+              6
+            ],
+            [
+              5,
+              1,
+              1348,
+              130,
+              498
+            ],
+            [
+              1014,
+              20,
+              1520,
+              6618,
+              740
+            ],
+            [
+              48,
+              8,
+              109,
+              26,
+              1823
+            ]
+          ]
+        },
+        "u3_hand": {
+          "fp32_macro_f1": 0.6023,
+          "int8_macro_f1": 0.6051,
+          "f1_drop_pct": -0.28,
+          "int8_acc": 0.6126,
+          "int8_per_class_f1": {
+            "Still": 0.6599,
+            "Walk": 0.8946,
+            "Bus": 0.3406,
+            "Metro": 0.6119,
+            "Car_Auto": 0.5188
+          },
+          "int8_confusion_matrix": [
+            [
+              2743,
+              210,
+              613,
+              1158,
+              184
+            ],
+            [
+              40,
+              2823,
+              307,
+              38,
+              8
+            ],
+            [
+              35,
+              1,
+              1037,
+              248,
+              661
+            ],
+            [
+              534,
+              43,
+              1759,
+              3993,
+              1139
+            ],
+            [
+              54,
+              18,
+              392,
+              147,
+              1403
+            ]
+          ]
+        },
+        "u3_bag": {
+          "fp32_macro_f1": 0.5061,
+          "int8_macro_f1": 0.5059,
+          "f1_drop_pct": 0.01,
+          "int8_acc": 0.6043,
+          "int8_per_class_f1": {
+            "Still": 0.8264,
+            "Walk": 0.0506,
+            "Bus": 0.3446,
+            "Metro": 0.7609,
+            "Car_Auto": 0.5472
+          },
+          "int8_confusion_matrix": [
+            [
+              4261,
+              55,
+              229,
+              266,
+              97
+            ],
+            [
+              107,
+              85,
+              2901,
+              100,
+              23
+            ],
+            [
+              15,
+              0,
+              1506,
+              232,
+              229
+            ],
+            [
+              975,
+              4,
+              1206,
+              4983,
+              300
+            ],
+            [
+              46,
+              1,
+              916,
+              48,
+              1003
+            ]
+          ]
+        }
+      }
+    },
+    "TinyML_DS_1D_CNN": {
+      "params": 8749,
+      "fp32_bytes": 44108,
+      "int8_bytes": 27224,
+      "int8_kb": 26.59,
+      "est_arena_kb": 13.34,
+      "ops": [
+        "AVERAGE_POOL_2D",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "PACK",
+        "RESHAPE",
+        "SHAPE",
+        "SOFTMAX",
+        "STRIDED_SLICE"
+      ],
+      "evals": {
+        "u3_hips": {
+          "fp32_macro_f1": 0.6895,
+          "int8_macro_f1": 0.7039,
+          "f1_drop_pct": -1.44,
+          "int8_acc": 0.745,
+          "int8_per_class_f1": {
+            "Still": 0.8323,
+            "Walk": 0.909,
+            "Bus": 0.5028,
+            "Metro": 0.7088,
+            "Car_Auto": 0.5664
+          },
+          "int8_confusion_matrix": [
+            [
+              6419,
+              295,
+              55,
+              179,
+              100
+            ],
+            [
+              415,
+              4017,
+              26,
+              22,
+              13
+            ],
+            [
+              6,
+              1,
+              1123,
+              46,
+              806
+            ],
+            [
+              1492,
+              26,
+              1147,
+              5584,
+              1663
+            ],
+            [
+              44,
+              6,
+              134,
+              14,
+              1816
+            ]
+          ]
+        },
+        "u3_hand": {
+          "fp32_macro_f1": 0.5428,
+          "int8_macro_f1": 0.5563,
+          "f1_drop_pct": -1.35,
+          "int8_acc": 0.5764,
+          "int8_per_class_f1": {
+            "Still": 0.7326,
+            "Walk": 0.8575,
+            "Bus": 0.2866,
+            "Metro": 0.503,
+            "Car_Auto": 0.4016
+          },
+          "int8_confusion_matrix": [
+            [
+              3650,
+              324,
+              378,
+              422,
+              134
+            ],
+            [
+              127,
+              2725,
+              55,
+              305,
+              4
+            ],
+            [
+              75,
+              6,
+              599,
+              99,
+              1203
+            ],
+            [
+              887,
+              60,
+              1063,
+              2807,
+              2651
+            ],
+            [
+              317,
+              25,
+              103,
+              60,
+              1509
+            ]
+          ]
+        },
+        "u3_bag": {
+          "fp32_macro_f1": 0.5033,
+          "int8_macro_f1": 0.5043,
+          "f1_drop_pct": -0.09,
+          "int8_acc": 0.5924,
+          "int8_per_class_f1": {
+            "Still": 0.8276,
+            "Walk": 0.1769,
+            "Bus": 0.3078,
+            "Metro": 0.6979,
+            "Car_Auto": 0.5111
+          },
+          "int8_confusion_matrix": [
+            [
+              4384,
+              281,
+              92,
+              89,
+              62
+            ],
+            [
+              71,
+              342,
+              1763,
+              23,
+              1017
+            ],
+            [
+              21,
+              2,
+              843,
+              192,
+              924
+            ],
+            [
+              1160,
+              19,
+              718,
+              4176,
+              1395
+            ],
+            [
+              51,
+              7,
+              79,
+              19,
+              1858
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "ablations": {
+    "cross_placement_robustness": {
+      "XGBoost_Raw_3Axis_66": {
+        "u3_hips": {
+          "macro_f1": 0.3521,
+          "acc": 0.3087,
+          "per_class_f1": {
+            "Still": 0.2446,
+            "Walk": 0.8721,
+            "Bus": 0.1772,
+            "Metro": 0.0839,
+            "Car_Auto": 0.3826
+          },
+          "confusion_matrix": [
+            [
+              1195,
+              445,
+              111,
+              4275,
+              1022
+            ],
+            [
+              72,
+              3856,
+              190,
+              375,
+              0
+            ],
+            [
+              0,
+              1,
+              887,
+              303,
+              791
+            ],
+            [
+              1458,
+              38,
+              6259,
+              658,
+              1499
+            ],
+            [
+              0,
+              10,
+              582,
+              162,
+              1260
+            ]
+          ]
+        },
+        "u3_hand": {
+          "macro_f1": 0.3876,
+          "acc": 0.5528,
+          "per_class_f1": {
+            "Still": 0.5277,
+            "Walk": 0.7191,
+            "Bus": 0.0,
+            "Metro": 0.664,
+            "Car_Auto": 0.0271
+          },
+          "confusion_matrix": [
+            [
+              2077,
+              584,
+              193,
+              1704,
+              350
+            ],
+            [
+              755,
+              2153,
+              35,
+              265,
+              8
+            ],
+            [
+              2,
+              0,
+              0,
+              1795,
+              185
+            ],
+            [
+              115,
+              35,
+              48,
+              6553,
+              717
+            ],
+            [
+              15,
+              0,
+              0,
+              1954,
+              45
+            ]
+          ]
+        },
+        "u3_bag": {
+          "macro_f1": 0.5302,
+          "acc": 0.5011,
+          "per_class_f1": {
+            "Still": 0.6091,
+            "Walk": 0.525,
+            "Bus": 0.6855,
+            "Metro": 0.4224,
+            "Car_Auto": 0.4089
+          },
+          "confusion_matrix": [
+            [
+              2207,
+              248,
+              146,
+              456,
+              1851
+            ],
+            [
+              0,
+              1260,
+              33,
+              1802,
+              121
+            ],
+            [
+              61,
+              7,
+              1781,
+              50,
+              83
+            ],
+            [
+              71,
+              54,
+              1209,
+              2619,
+              3515
+            ],
+            [
+              0,
+              15,
+              45,
+              5,
+              1949
+            ]
+          ]
+        }
+      },
+      "XGBoost_Invariant_34": {
+        "u3_hips": {
+          "macro_f1": 0.7385,
+          "acc": 0.7806,
+          "per_class_f1": {
+            "Still": 0.8564,
+            "Walk": 0.8546,
+            "Bus": 0.5104,
+            "Metro": 0.8008,
+            "Car_Auto": 0.6702
+          },
+          "confusion_matrix": [
+            [
+              6118,
+              59,
+              125,
+              694,
+              52
+            ],
+            [
+              296,
+              3405,
+              658,
+              127,
+              7
+            ],
+            [
+              7,
+              0,
+              1420,
+              144,
+              411
+            ],
+            [
+              777,
+              11,
+              1078,
+              7288,
+              758
+            ],
+            [
+              42,
+              1,
+              301,
+              36,
+              1634
+            ]
+          ]
+        },
+        "u3_hand": {
+          "macro_f1": 0.5962,
+          "acc": 0.6085,
+          "per_class_f1": {
+            "Still": 0.6051,
+            "Walk": 0.9256,
+            "Bus": 0.3697,
+            "Metro": 0.6078,
+            "Car_Auto": 0.4728
+          },
+          "confusion_matrix": [
+            [
+              2345,
+              208,
+              339,
+              1842,
+              174
+            ],
+            [
+              36,
+              3009,
+              102,
+              61,
+              8
+            ],
+            [
+              16,
+              3,
+              987,
+              255,
+              721
+            ],
+            [
+              409,
+              46,
+              1439,
+              4273,
+              1301
+            ],
+            [
+              37,
+              20,
+              490,
+              161,
+              1306
+            ]
+          ]
+        },
+        "u3_bag": {
+          "macro_f1": 0.6454,
+          "acc": 0.6991,
+          "per_class_f1": {
+            "Still": 0.8075,
+            "Walk": 0.6566,
+            "Bus": 0.4955,
+            "Metro": 0.7838,
+            "Car_Auto": 0.4836
+          },
+          "confusion_matrix": [
+            [
+              3948,
+              56,
+              41,
+              685,
+              178
+            ],
+            [
+              34,
+              1604,
+              989,
+              248,
+              341
+            ],
+            [
+              13,
+              0,
+              1441,
+              285,
+              243
+            ],
+            [
+              835,
+              6,
+              546,
+              5690,
+              391
+            ],
+            [
+              40,
+              4,
+              817,
+              143,
+              1010
+            ]
+          ]
+        }
+      },
+      "TinyML_Feature_MLP_INT8": {
+        "u3_hips": {
+          "macro_f1": 0.7576,
+          "acc": 0.7944
+        },
+        "u3_hand": {
+          "macro_f1": 0.6051,
+          "acc": 0.6126
+        },
+        "u3_bag": {
+          "macro_f1": 0.5059,
+          "acc": 0.6043
+        }
+      },
+      "TinyML_DS_1D_CNN_INT8": {
+        "u3_hips": {
+          "macro_f1": 0.7039,
+          "acc": 0.745
+        },
+        "u3_hand": {
+          "macro_f1": 0.5563,
+          "acc": 0.5764
+        },
+        "u3_bag": {
+          "macro_f1": 0.5043,
+          "acc": 0.5924
+        }
+      }
+    },
+    "temporal_smoothing_u3_hips": {
+      "raw_5s_macro_f1": 0.7576,
+      "smoothed_30s_macro_f1": 0.8273,
+      "smoothing_gain_pct": 6.97
+    }
+  },
+  "held_out_trip_metrics": {
+    "trip_1_walk_car_metro.csv": {
+      "n_windows": 203,
+      "classes_present": [
+        "Walk",
+        "Metro",
+        "Car_Auto"
+      ],
+      "raw_macro_f1": 0.9033,
+      "smoothed_macro_f1": 0.8773,
+      "smoothed_acc": 0.8719
+    },
+    "trip_2_walk_bus_walk.csv": {
+      "n_windows": 155,
+      "classes_present": [
+        "Still",
+        "Walk",
+        "Bus"
+      ],
+      "raw_macro_f1": 0.9544,
+      "smoothed_macro_f1": 0.8308,
+      "smoothed_acc": 0.8774
+    },
+    "trip_3_metro_commute.csv": {
+      "n_windows": 155,
+      "classes_present": [
+        "Still",
+        "Walk",
+        "Metro"
+      ],
+      "raw_macro_f1": 0.9474,
+      "smoothed_macro_f1": 0.8553,
+      "smoothed_acc": 0.8516
+    },
+    "sample_phyphox_commute.csv": {
+      "n_windows": 131,
+      "classes_present": [
+        "Still",
+        "Walk",
+        "Bus"
+      ],
+      "raw_macro_f1": 0.7412,
+      "smoothed_macro_f1": 0.6758,
+      "smoothed_acc": 0.5802
+    }
+  }
+}

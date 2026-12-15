@@ -1,0 +1,20 @@
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Jupyter & Colab scratch files
+.ipynb_checkpoints/
+scratchpad.ipynb
+
+# OS & Office temporary lock files
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment / secrets
+.env
+.env.*
