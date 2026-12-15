@@ -28,6 +28,7 @@ Using orientation-invariant smartphone/IMU motion features (`50 Hz`) and a **ful
 - `sample_trips/` — Held-out unseen `User 3` multi-modal trips + Phyphox `Acceleration without g` sample CSV
 - `tests/` — Automated verification script checking INT8 bounds, Colab-to-local F1 parity, Phyphox parsing, and carbon counterfactuals
 - `docs/` — Technical summary (`REPORT_SUMMARY.md`) and 5-slide project presentation (`CommuteCarbon_Presentation.pptx`)
+- `video_summary/` — Google Drive link & overview for the [3-minute project video walkthrough](video_summary/README.md)
 
 ---
 
